@@ -21,6 +21,7 @@ from tqdm import tqdm
 path="Data_Set"
 data=[os.path.join(path,"train",x) for x in os.listdir(os.path.join(path,"train"))]
 
+#Separate annotations and image files in the YOLO-style dataset
 images = [data[x] for x in range(len(data)) if data[x].endswith('.jpg')]
 files = [data[x] for x in range(len(data)) if data[x].endswith('.txt')]
 
@@ -43,6 +44,7 @@ for id in tqdm(images):
     cleaned_label = data_txt
     for name in cleaned_label:
         ind_label = name.split(' ')
+        # Strip the dataset prefix so only file names are stored downstream
         df.loc[i,'image_name'] = id[15:]
         df.loc[i,'object'] = int(ind_label[0])
         df.loc[i,'x_cen'] = float(ind_label[1])
@@ -64,10 +66,12 @@ for i in tqdm(range(len(df))):
     pascal_voc.loc[i,'filename'] = df.loc[i,'image_name']
     pascal_voc.loc[i,'width'] = 416
     pascal_voc.loc[i,'height']= 416  
+    # Map YOLO class ids to readable labels
     if df.loc[i,'object'] == 0:    
         pascal_voc.loc[i,'class'] = 'Plastic'
     else:
         pascal_voc.loc[i,'class'] = 'Not a Plastic'
+    # Convert YOLO normalized coords to absolute pixel bounding boxes
     pascal_voc.loc[i,'xmin']  = int((df.loc[i,'x_cen'] - df.loc[i,'w']/2)*416)
     pascal_voc.loc[i,'ymin']  = int((df.loc[i,'y_cen'] - df.loc[i,'h']/2)*416)
     pascal_voc.loc[i,'xmax']  = int((df.loc[i,'x_cen'] + df.loc[i,'w']/2)*416)
@@ -83,6 +87,7 @@ def show_samples(any_index_number = random.randint(0, len(df))):
     test_img = cv2.cvtColor(cv2.imread(image_name),cv2.COLOR_BGR2RGB)
     test_df = pascal_voc[pascal_voc['filename']==pascal_voc.loc[any_index_number,'filename']].reset_index(drop=True)
     
+    #Draw every box found for this filename
     for i in range(len(test_df)):
         cv2.rectangle(test_img, (test_df.loc[i,'xmin'],test_df.loc[i,'ymin']), (test_df.loc[i,'xmax'],test_df.loc[i,'ymax']),(12,204,204), 2)
         test_img[test_df.loc[i,'ymin']-23:test_df.loc[i,'ymin'],test_df.loc[i,'xmin']-1:test_df.loc[i,'xmin']+85]=(12,204,204)

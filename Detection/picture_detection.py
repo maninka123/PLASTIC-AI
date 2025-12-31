@@ -29,6 +29,7 @@ font = cv2.FONT_HERSHEY_PLAIN
 imgs_directory="Imgs"
 data=os.listdir(imgs_directory)
 img_extensions=(".jpg",".jpeg",".png")
+#Only process supported image formats
 images = [data[x] for x in range(len(data)) if data[x].endswith(img_extensions)]
 
 #Images testing loop
@@ -48,6 +49,7 @@ for names in images:
             scores = detection[5:]
             class_id = np.argmax(scores)
             confidence = scores[class_id]
+            #Discard weak detections
             if confidence > 0.2:
                 center_x = int(detection[0]*width)
                 center_y = int(detection[1]*height)

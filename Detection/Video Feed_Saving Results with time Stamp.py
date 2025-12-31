@@ -38,6 +38,7 @@ def get_live_location():
 #A function to change edit image meta_data accordingly
 #Add information according to your application
 def Change_meta_data(filename,dt,Lat,Long,CAMERA_NO="000 001"):
+    #Embed custom JSON metadata so evidence images carry context
     userdata={'Category':'Plastic detected',
           'Taken by Camera No':CAMERA_NO,
           'Date':dt,
@@ -62,6 +63,7 @@ def Capture_evidence(img,lat=6.927079,long=79.861244):
     cv2.putText(img,str(dt),(10,H-60),cv2.FONT_HERSHEY_SIMPLEX,0.8,col,2)
     cv2.putText(img,f"long: {long}",(10,H-35),cv2.FONT_HERSHEY_SIMPLEX,0.8,col,2)
     cv2.putText(img,f"lat  : {lat}",(10,H-10),cv2.FONT_HERSHEY_SIMPLEX,0.8,col,2)
+    #Save a stamped frame and update EXIF for post-review
     file_name="Saved/"+dt+".jpg"
     cv2.imwrite(file_name, img)
     Change_meta_data(file_name,dt,long,lat)
@@ -93,6 +95,7 @@ while True:
                 scores = detection[5:]
                 class_id = np.argmax(scores)
                 confidence = scores[class_id]
+                # Filter low-confidence predictions early
                 if confidence > 0.2:
                     center_x = int(detection[0]*width)
                     center_y = int(detection[1]*height)

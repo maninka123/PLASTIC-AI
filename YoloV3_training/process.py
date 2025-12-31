@@ -5,6 +5,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 
 print(current_dir)
 
+# Location of training images relative to this script
 current_dir = 'data/obj'
 
 # Percentage of images to be used for the test set
@@ -20,6 +21,7 @@ index_test = round(100 / percentage_test)
 for pathAndFilename in glob.iglob(os.path.join(current_dir, "*.jpg")):
     title, ext = os.path.splitext(os.path.basename(pathAndFilename))
 
+    #Every Nth image goes to test set, rest stay in train
     if counter == index_test:
         counter = 1
         file_test.write("data/obj" + "/" + title + '.jpg' + "\n")

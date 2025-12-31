@@ -31,6 +31,7 @@ def detected_image(img,record_status,conf):
             scores = detection[5:]
             class_id = np.argmax(scores)
             confidence = scores[class_id]
+            # Skip boxes below the configured confidence threshold
             if confidence > 0.2:
                 center_x = int(detection[0]*width)
                 center_y = int(detection[1]*height)
@@ -69,6 +70,5 @@ def detected_image(img,record_status,conf):
         cv2.line(img,(995,495),(995,465),(0,0,255),3)
         cv2.line(img,(995,495),(965,495),(0,0,255),3)
 
-        
+        #Visual framing cues when recording is enabled
     return img,len(indexes)
-

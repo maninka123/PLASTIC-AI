@@ -37,6 +37,7 @@ record_status=0
 now=datetime.now()
 dt = now.strftime("%d_%m_%Y__%H_%M_%S")
 name="Savings/"+dt+" Feed"+".avi"
+#Pre-create writer so frames can be appended once recording starts
 Video_save = cv2.VideoWriter(name,cv2.VideoWriter_fourcc(*'MJPG'), 10, (1003,503))
 
 #Confidence level of the model
